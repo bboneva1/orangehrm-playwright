@@ -24,7 +24,8 @@ export default defineConfig({
 
   // Locally capped at 2: with 4 browser projects, the CPU-based default ran so many browsers at
   // once against one OrangeHRM container that actions froze mid-fill (environment, not test bugs).
-  // Pinned to 1 in CI until Phase D gives us data isolation - parallel tests sharing one DB collide.
+  // Pinned to 1 in CI: every spec is isolated except apply-leave, which still uses the admin's
+  // shared leave list. Revisit in Phase E, once it has its own employee.
   workers: IS_CI ? 1 : 2,
 
   reporter: [
