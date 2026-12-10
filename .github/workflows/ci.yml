@@ -1,0 +1,29 @@
+# CI for the OrangeHRM Playwright framework.
+# Runs on every pull request to main, on every push to main, and by hand (Run workflow button).
+name: CI
+
+on:
+  push:
+    branches: [main] # after a merge
+  pull_request:
+    branches: [main] # on every PR into main, and on every new push to that PR's branch
+  workflow_dispatch: # adds a "Run workflow" button in the Actions tab
+
+permissions:
+  contents: read # the workflow may read the code, nothing more
+
+jobs:
+  checks:
+    name: Lint, types, format
+    runs-on: ubuntu-latest # a fresh Linux machine from GitHub, thrown away afterwards
+    timeout-minutes: 10 # stop a stuck job instead of letting it run for hours
+    steps:
+      - uses: actions/checkout@v7 # download the repo onto the runner
+      - uses: actions/setup-node@v7 # install Node
+        with:
+          node-version: 24 # the same major version as your laptop
+          cache: npm # keep downloaded packages between runs, so npm ci is faster
+      - run: npm ci # install exactly what package-lock.json lists
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run format:check
