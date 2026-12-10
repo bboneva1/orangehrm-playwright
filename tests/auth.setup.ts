@@ -5,7 +5,7 @@ import { ADMIN_STORAGE_STATE } from '@utils/paths';
 
 setup('Authenticate into OrangeHRM', async ({ page }) => {
   const loginPage = new LoginPage(page);
-  await loginPage.goTo('oops');
+  await loginPage.goTo();
   await loginPage.login(credentials.username, credentials.password);
 
   await expect(page).toHaveURL(/\/dashboard\//);
