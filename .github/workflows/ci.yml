@@ -27,3 +27,35 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run format:check
+
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env: # what .env gives you on your laptop
+      BASE_URL: http://localhost:8080
+      ORANGEHRM_ADMIN_USER: ciadmin
+      ORANGEHRM_ADMIN_PASSWORD: ${{ secrets.ORANGEHRM_ADMIN_PASSWORD }} # from Settings, never in code
+      ORANGEHRM_FIRST_NAME: Ci
+      ORANGEHRM_LAST_NAME: Admin
+      LEAVE_TYPE: CI Leave # only because env.ts requires it today. Step 7 removes it
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Install browsers
+        run: npx playwright install --with-deps chromium # setup logs in with Chromium
+      - name: Start OrangeHRM
+        run: docker compose up -d --wait # --wait: come back only when the database is healthy
+      - name: Install OrangeHRM without the wizard
+        run: bash ci/install-orangehrm.sh
+      - name: Check the login page answers
+        run: curl --fail --silent --retry 10 --retry-delay 3 --retry-all-errors -o /dev/null http://localhost:8080/web/index.php/auth/login
+      - name: Run API tests
+        run: npx playwright test --project=api
+      - name: OrangeHRM logs
+        if: failure() # only when an earlier step failed
+        run: docker logs orangehrm
