@@ -23,7 +23,7 @@ test('every employee in the list has the expected fields', async ({ request }) =
     expect(employee).toEqual(
       expect.objectContaining({
         empNumber: expect.any(Number),
-        firstname: expect.any(String),
+        firstName: expect.any(String),
         lastName: expect.any(String),
         employeeId: expect.any(String),
         middleName: expect.any(String),
