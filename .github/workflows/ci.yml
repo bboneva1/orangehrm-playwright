@@ -59,3 +59,11 @@ jobs:
       - name: OrangeHRM logs
         if: failure() # only when an earlier step failed
         run: docker logs orangehrm
+      - name: Upload HTML report
+        if: ${{ !cancelled() }} # also when tests failed - that's when you need it most
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report # the name you'll see on the run's page
+          path: playwright-report # the folder the html reporter writes
+          retention-days: 14 # GitHub deletes it after 14 days
+
