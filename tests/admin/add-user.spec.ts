@@ -1,5 +1,6 @@
 import { expect, test } from '@fixtures/test';
 import { credentials } from '@utils/env';
+import { buildUser } from '@utils/factories';
 
 test('Add a user in User Management', async ({
   authPage,
@@ -8,8 +9,7 @@ test('Add a user in User Management', async ({
   usersToDelete,
 }) => {
   const employee = `${credentials.firstName} ${credentials.lastName}`;
-  const username = `user${Date.now()}`;
-  const password = 'Playwright!Qa#2026-Strong';
+  const { username, password } = buildUser();
 
   await userManagementPage.goTo();
   await userManagementPage.openAddUserForm();
