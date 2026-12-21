@@ -38,7 +38,6 @@ jobs:
       ORANGEHRM_ADMIN_PASSWORD: ${{ secrets.ORANGEHRM_ADMIN_PASSWORD }} # from Settings, never in code
       ORANGEHRM_FIRST_NAME: Ci
       ORANGEHRM_LAST_NAME: Admin
-      LEAVE_TYPE: CI Leave # only because env.ts requires it today. Step 7 removes it
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

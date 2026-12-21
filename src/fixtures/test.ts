@@ -10,10 +10,18 @@ import { ApplyLeavePage } from '@pages/leave/apply-leave.page';
 import { MyLeavePage } from '@pages/leave/my-leave.page';
 import { AxeBuilder } from '@axe-core/playwright';
 import { DashboardPage } from '@pages/dashboard.page';
-import { buildEmployee, NewEmployee } from '@utils/factories';
+import { buildEmployee, buildUser, NewEmployee, NewUser } from '@utils/factories';
+import { LeaveApi } from '@api/leave.api';
+import { LoginPage } from '@pages/login.page';
 import { EmployeesApi } from '@api/employees.api';
 import { UsersApi } from '@api/users.api';
 import { JobTitlesApi } from '@api/job-titles.api';
+import { buildLeaveTypeName } from '@utils/factories';
+
+type LeaveEmployee = NewUser & {
+  leaveType: string;
+  period: { startDate: string; endDate: string };
+};
 
 type Fixtures = {
   authPage: Page;
@@ -32,6 +40,8 @@ type Fixtures = {
   employeesToDelete: number[];
   usersToDelete: string[];
   jobTitlesToDelete: string[];
+  leaveEmployee: LeaveEmployee;
+  employeePage: Page;
 };
 
 //only WCAG A/AA rules (2.0 and 2.1) run, and the known ones are switched off.
@@ -74,12 +84,12 @@ export const test = base.extend<Fixtures>({
     await use(new AddJobTitlePage(authPage));
   },
 
-  applyLeavePage: async ({ authPage }, use) => {
-    await use(new ApplyLeavePage(authPage));
+  applyLeavePage: async ({ employeePage }, use) => {
+    await use(new ApplyLeavePage(employeePage));
   },
 
-  myLeavePage: async ({ authPage }, use) => {
-    await use(new MyLeavePage(authPage));
+  myLeavePage: async ({ employeePage }, use) => {
+    await use(new MyLeavePage(employeePage));
   },
 
   axe: async ({ authPage }, use) => {
@@ -131,6 +141,38 @@ export const test = base.extend<Fixtures>({
         await jobTitlesApi.delete(id);
       }
     }
+  },
+
+  leaveEmployee: async ({ request }, use) => {
+    const leaveApi = new LeaveApi(request);
+    const leavePeriod = await leaveApi.currentLeavePeriod();
+    const leaveName = buildLeaveTypeName();
+    const leaveTypeId = await leaveApi.createLeaveType(leaveName);
+    const employeesApi = new EmployeesApi(request);
+    const newEmployee = buildEmployee();
+    const empNumber = await employeesApi.create(newEmployee);
+    const usersApi = new UsersApi(request);
+    const newUser = buildUser();
+    await usersApi.create(newUser, empNumber);
+    await leaveApi.addEntitlement(empNumber, leaveTypeId, leavePeriod);
+
+    await use({ ...newUser, leaveType: leaveName, period: leavePeriod });
+
+    await employeesApi.delete(empNumber);
+    await leaveApi.deleteLeaveType(leaveTypeId);
+  },
+
+  employeePage: async ({ browser, leaveEmployee }, use) => {
+    const context = await browser.newContext({
+      storageState: { cookies: [], origins: [] },
+    });
+    const page = await context.newPage();
+    const loginPage = new LoginPage(page);
+    await loginPage.goTo();
+    await loginPage.login(leaveEmployee.username, leaveEmployee.password);
+    await page.waitForURL(/\/dashboard\//);
+    await use(page);
+    await context.close();
   },
 });
 
