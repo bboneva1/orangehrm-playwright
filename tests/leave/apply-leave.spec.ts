@@ -11,7 +11,6 @@ test('Apply for leave and cancel it', async ({ applyLeavePage, myLeavePage, leav
 
   await myLeavePage.goTo();
 
-  await myLeavePage.filterByDates(dates.start, dates.end);
   await expect.poll(() => myLeavePage.leaveStatus(comment)).toContain('Pending Approval');
 
   await myLeavePage.cancelLeave(comment);
