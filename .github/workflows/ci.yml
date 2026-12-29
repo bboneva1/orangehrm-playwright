@@ -53,8 +53,6 @@ jobs:
         run: bash ci/install-orangehrm.sh
       - name: Check the login page answers
         run: curl --fail --silent --retry 10 --retry-delay 3 --retry-all-errors -o /dev/null http://localhost:8080/web/index.php/auth/login
-      - name: What machine is this?
-        run: nproc && free -h
       - name: Run tests
         run: npx playwright test
       - name: OrangeHRM logs
