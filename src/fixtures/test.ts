@@ -10,13 +10,18 @@ import { ApplyLeavePage } from '@pages/leave/apply-leave.page';
 import { MyLeavePage } from '@pages/leave/my-leave.page';
 import { AxeBuilder } from '@axe-core/playwright';
 import { DashboardPage } from '@pages/dashboard.page';
-import { buildEmployee, buildUser, NewEmployee, NewUser } from '@utils/factories';
+import {
+  buildEmployee,
+  buildUser,
+  NewEmployee,
+  NewUser,
+  buildLeaveTypeName,
+} from '@utils/factories';
 import { LeaveApi } from '@api/leave.api';
 import { LoginPage } from '@pages/login.page';
 import { EmployeesApi } from '@api/employees.api';
 import { UsersApi } from '@api/users.api';
 import { JobTitlesApi } from '@api/job-titles.api';
-import { buildLeaveTypeName } from '@utils/factories';
 
 type LeaveEmployee = NewUser & {
   leaveType: string;
