@@ -26,7 +26,7 @@ export default defineConfig({
   // once against one OrangeHRM container that actions froze mid-fill (environment, not test bugs).
   // Pinned to 2 in CI: 4 CPUs, shared with OrangeHRM and MariaDB, as well. It's safe now, because apply-leave
   // has been isolated, i.e. every run creates its own data and deletes it afterwards.
-  workers: 2,
+  workers: IS_CI ? 3 : 2,
 
   reporter: [
     ['list'], // readable terminal output
